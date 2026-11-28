@@ -59,7 +59,9 @@ from jetank_manipulation.action import ApproachTarget
 
 
 def _clamp(value: float, limit: float) -> float:
-    """Symmetric clamp into [-limit, +limit] (``limit`` assumed >= 0)."""
+    """Symmetric clamp into [-limit, +limit]; non-finite input gives 0.0."""
+    if not (math.isfinite(value) and math.isfinite(limit)):
+        return 0.0
     if value > limit:
         return limit
     if value < -limit:
@@ -110,6 +112,11 @@ def approach_control(
         On arrival both ``lin`` and ``ang`` are 0.
 
     """
+    # Non-finite target: command a stop and do not report arrival. The caller
+    # checks for non-finite input itself and aborts.
+    if not (math.isfinite(dx) and math.isfinite(dy)):
+        return 0.0, 0.0, False
+
     dist = math.hypot(dx, dy)
     heading = math.atan2(dy, dx)
 
@@ -299,11 +306,31 @@ class BaseApproachNode(Node):
                     continue
 
                 dx, dy = dx_dy
+                if not (math.isfinite(dx) and math.isfinite(dy)):
+                    # Non-finite target: zero Twist and abort.
+                    self._stop()
+                    goal_handle.abort()
+                    result.success = False
+                    result.final_distance = last_dist
+                    result.message = (
+                        "ApproachTarget aborted: non-finite target "
+                        f"(dx={dx}, dy={dy})."
+                    )
+                    self.get_logger().error(result.message)
+                    return result
                 lin, ang, arrived = approach_control(
                     dx, dy, standoff, heading_tol,
                     k_lin, k_ang, max_lin, max_ang,
                     arrive_tol=arrive_tol,
                 )
+                if not (math.isfinite(lin) and math.isfinite(ang)):
+                    self._stop()
+                    goal_handle.abort()
+                    result.success = False
+                    result.final_distance = last_dist
+                    result.message = "ApproachTarget aborted: non-finite command."
+                    self.get_logger().error(result.message)
+                    return result
                 last_dist = math.hypot(dx, dy)
                 heading = math.atan2(dy, dx)
 

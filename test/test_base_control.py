@@ -217,3 +217,32 @@ def test_forward_drive_only_within_heading_tol():
     )
     assert inside[0] > 0.0       # within tol -> drives
     assert outside[0] == 0.0     # beyond tol -> rotate only
+
+
+# ---------------------------------------------------------------------------
+# Non-finite inputs must never become a command (NaN passes through min/max)
+# ---------------------------------------------------------------------------
+
+_NAN = float("nan")
+_INF = float("inf")
+
+
+@pytest.mark.parametrize("value", [_NAN, _INF, -_INF])
+def test_clamp_nonfinite_value_is_zero(value):
+    assert ba._clamp(value, 2.0) == 0.0
+
+
+@pytest.mark.parametrize("limit", [_NAN, _INF])
+def test_clamp_nonfinite_limit_is_zero(limit):
+    assert ba._clamp(1.0, limit) == 0.0
+
+
+@pytest.mark.parametrize(
+    "dx,dy",
+    [(_NAN, 0.5), (0.5, _NAN), (_INF, 0.0), (0.0, -_INF), (_NAN, _NAN)],
+)
+def test_nonfinite_target_gives_zero_not_arrived(dx, dy):
+    lin, ang, arrived = _ctrl(dx, dy)
+    assert lin == 0.0
+    assert ang == 0.0
+    assert arrived is False
