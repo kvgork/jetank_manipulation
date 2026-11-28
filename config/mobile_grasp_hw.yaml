@@ -1,0 +1,19 @@
+# Hardware tuning values for the mobile sock-grasp pipeline (plan F11.2).
+# Loaded by jetank_ros_main/launch/mobile_grasp_hw.launch.py after the shared
+# defaults, so values here win. Starting values = the code defaults today.
+mobile_grasp_coordinator:
+  ros__parameters:
+    arm_reach: 0.22          # m, gripper reach ahead of the arm base
+    approach_standoff: 0.18  # m, distance at which the base stops short of the sock
+
+base_approach_node:
+  ros__parameters:
+    # Must stay above the minimum speeds the tracks need to move (F4).
+    max_lin: 0.15            # m/s
+    max_ang: 0.8             # rad/s
+    heading_tol: 0.15        # rad; widen if the approach oscillates
+
+grasp_server:
+  ros__parameters:
+    gripper:
+      close_width: 0.0       # m; about half the sock thickness if the sock slips
