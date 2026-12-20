@@ -15,7 +15,7 @@
     # /gripper_controller/gripper_cmd GripperCommand action (control_msgs).
     # gripper_left_joint is prismatic 0..0.04 m; the right finger mimics it.
     gripper:
-      open_width: 0.04    # fully open
+      open_width: 0.035   # open, short of the 0.04 m end stop (stall there suspected of browning out the servo rail)
       close_width: 0.0    # fully closed
       max_effort: 5.0     # GripperCommand max_effort (N); 0 = unlimited
       # Dwell time (seconds) after publishing the gripper command before continuing.

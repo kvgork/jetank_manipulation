@@ -481,7 +481,7 @@ class GraspServer(Node):
         self.declare_parameter("motion.acceleration_scaling", 0.5)
         self.declare_parameter("motion.allowed_planning_time_s", 1.5)
         self.declare_parameter("motion.num_planning_attempts", 1)
-        self.declare_parameter("gripper.open_width", 0.04)
+        self.declare_parameter("gripper.open_width", 0.035)
         self.declare_parameter("gripper.close_width", 0.0)
         self.declare_parameter("gripper.max_effort", 5.0)
         self.declare_parameter("gripper.dwell_after_open_s", 0.2)
